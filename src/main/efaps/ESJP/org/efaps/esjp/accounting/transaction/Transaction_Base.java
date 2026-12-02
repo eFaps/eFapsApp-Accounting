@@ -20,7 +20,6 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.text.DecimalFormat;
 import java.text.ParseException;
 import java.util.ArrayList;
@@ -109,6 +108,7 @@ import net.sf.jasperreports.engine.JRDataSource;
 public abstract class Transaction_Base
     extends CommonDocument
 {
+
     /**
      * Temporary ident key for transactions.
      */
@@ -242,8 +242,9 @@ public abstract class Transaction_Base
     /**
      * @param _parameter Parameter as passed by the eFaps API
      * @param _instance Instance of the period or subperiod
-     * @param _date     date the rate must be evaluated for
-     * @param _currentCurrencyInst instance of the currency the rate is wanted for
+     * @param _date date the rate must be evaluated for
+     * @param _currentCurrencyInst instance of the currency the rate is wanted
+     *            for
      * @return RateInfo instance
      * @throws EFapsException on error
      */
@@ -293,6 +294,7 @@ public abstract class Transaction_Base
     {
         final Currency ret = new Currency()
         {
+
             @Override
             protected Type getType4ExchangeRate(final Parameter _parameter)
                 throws EFapsException
@@ -320,11 +322,11 @@ public abstract class Transaction_Base
         return new RateFormatter();
     }
 
-
     /**
      * @param _parameter Parameter as passed by the eFaps API
-     * @param _date     date the rate must be evaluated for
-     * @param _currentCurrencyInst instance of the currency the rate is wanted for
+     * @param _date date the rate must be evaluated for
+     * @param _currentCurrencyInst instance of the currency the rate is wanted
+     *            for
      * @return RateInfo instance
      * @throws EFapsException on error
      */
@@ -415,7 +417,8 @@ public abstract class Transaction_Base
      */
     public RateInfo getRateInfo4UI(final Parameter _parameter,
                                    final String _postFix,
-                                   final int _index) throws EFapsException
+                                   final int _index)
+        throws EFapsException
     {
         final Object[] rateObject = getRateObject(_parameter, _postFix, _index);
         final String[] rateCurIds = _parameter.getParameterValues("rateCurrencyLink" + _postFix);
@@ -502,7 +505,6 @@ public abstract class Transaction_Base
         return ret;
     }
 
-
     /**
      * @param _parameter Parameter as passed from the eFaps API.
      * @return true if summarize
@@ -556,11 +558,12 @@ public abstract class Transaction_Base
         return ret;
     }
 
-
     /**
      * Get the Target account for a Transaction with PaymentDocument.
-     * @param _parameter        Parameter as passe by the eFaps API
-     * @param _salesAccInst     Instance of the Account from sales the account is searched for
+     *
+     * @param _parameter Parameter as passe by the eFaps API
+     * @param _salesAccInst Instance of the Account from sales the account is
+     *            searched for
      * @return Instance of the target account
      * @throws EFapsException on error
      */
@@ -586,11 +589,9 @@ public abstract class Transaction_Base
         return ret;
     }
 
-
-
     /**
      * @param _parameter Parameter as passed from the eFaps API.
-     * @param _doc  Document
+     * @param _doc Document
      * @return StringBuilder
      * @throws EFapsException on error
      */
@@ -618,7 +619,7 @@ public abstract class Transaction_Base
     }
 
     /**
-     * @param _parameter Parameter as passed  by the eFaps API
+     * @param _parameter Parameter as passed by the eFaps API
      * @return array containing { fromDate, toDate }
      * @throws EFapsException on error
      */
@@ -678,7 +679,6 @@ public abstract class Transaction_Base
         return new DateTime[] { fromDate, toDate };
     }
 
-
     /**
      * @param _parameter Parameter as passed from eFaps API
      * @return Return conting validation result
@@ -699,7 +699,7 @@ public abstract class Transaction_Base
 
             if (!validateAmounts4EditTransactionPos(_parameter, transPosInst, rateAmountStr, amountStr)) {
                 ret.put(ReturnValues.SNIPLETT, DBProperties
-                        .getProperty("org.efaps.esjp.accounting.transaction.Transaction.NonEdit4TransactionPosition"));
+                                .getProperty("org.efaps.esjp.accounting.transaction.Transaction.NonEdit4TransactionPosition"));
             } else {
                 ret.put(ReturnValues.TRUE, true);
             }
@@ -710,7 +710,7 @@ public abstract class Transaction_Base
     /**
      * @param _parameter Parameter as passed from eFaps API
      * @param _instance insatcne to be checked
-     * @param _amounts  amounts to be checked
+     * @param _amounts amounts to be checked
      * @return true if valid else false
      * @throws EFapsException on error
      */
@@ -747,6 +747,7 @@ public abstract class Transaction_Base
 
         return ret;
     }
+
     /**
      * @param _parameter Parameter as passed from the eFaps API
      * @return new Return containing snipplet
@@ -864,7 +865,6 @@ public abstract class Transaction_Base
         return retVal;
     }
 
-
     /**
      * @param _parameter Parameter as passed from the eFaps API
      * @param _checkConfig validate the config
@@ -908,8 +908,6 @@ public abstract class Transaction_Base
         return ret;
     }
 
-
-
     /**
      *
      */
@@ -924,47 +922,38 @@ public abstract class Transaction_Base
             final DRDataSource dataSource = new DRDataSource("date", "transaction", "accountName",
                             "accountDescription", "debit", "credit");
             final List<Map<String, Object>> lst = new ArrayList<>();
-            ConnectionResource con = null;
+            final ConnectionResource con = null;
             final String complStmt = """
-                select date,descr,accName,accDescr,amount,rateamount,S1\
-                 from t_acctransaction t0 inner join \
-                 (select t1.transactionid,amount,rateamount,t2.name as accName,t2.descr as accDescr,S1\
-                 from t_acctransactionpos t1 inner join\
-                 t_accaccount t2 on t1.accountid=t2.id\
-                 inner join\
-                 (select transactionid, sum(amount) as S1 from t_acctransactionpos group by transactionid)\
-                 as t3 on t1.transactionid=t3.transactionid where t3.S1>0 or t3.S1<0) as t4\
-                 on t0.id=t4.transactionid""";
-            try {
-                con = Context.getThreadContext().getConnectionResource();
-                Statement stmt = null;
+                            select date,descr,accName,accDescr,amount,rateamount,S1\
+                             from t_acctransaction t0 inner join \
+                             (select t1.transactionid,amount,rateamount,t2.name as accName,t2.descr as accDescr,S1\
+                             from t_acctransactionpos t1 inner join\
+                             t_accaccount t2 on t1.accountid=t2.id\
+                             inner join\
+                             (select transactionid, sum(amount) as S1 from t_acctransactionpos group by transactionid)\
+                             as t3 on t1.transactionid=t3.transactionid where t3.S1>0 or t3.S1<0) as t4\
+                             on t0.id=t4.transactionid""";
 
-                try {
-                    stmt = con.createStatement();
-                    final ResultSet rs = stmt.executeQuery(complStmt);
-                    while (rs.next()) {
-                        final Map<String, Object> map = new HashMap<>();
-                        map.put("date", rs.getDate("date"));
-                        map.put("transaction", rs.getString("descr"));
-                        map.put("accountName", rs.getString("accName"));
-                        map.put("accountDescription", rs.getString("accDescr"));
-                        final BigDecimal amount = rs.getBigDecimal("amount");
-                        map.put("debit", amount.signum() > 0 ? amount : null);
-                        map.put("credit", amount.signum() < 0 ? amount.abs() : null);
-                        lst.add(map);
-                    }
-                    rs.close();
-                } finally {
-                    if (stmt != null) {
-                        stmt.close();
-                    }
+            try (var stmt = Context.readOnlyConnection().createStatement()) {
+                final ResultSet rs = stmt.executeQuery(complStmt);
+                while (rs.next()) {
+                    final Map<String, Object> map = new HashMap<>();
+                    map.put("date", rs.getDate("date"));
+                    map.put("transaction", rs.getString("descr"));
+                    map.put("accountName", rs.getString("accName"));
+                    map.put("accountDescription", rs.getString("accDescr"));
+                    final BigDecimal amount = rs.getBigDecimal("amount");
+                    map.put("debit", amount.signum() > 0 ? amount : null);
+                    map.put("credit", amount.signum() < 0 ? amount.abs() : null);
+                    lst.add(map);
                 }
+                rs.close();
             } catch (final SQLException e) {
                 throw new EFapsException(Transaction_Base.class, "executeQuery4InvalidTransactions", e);
             }
 
             Collections.sort(lst, (_o1,
-             _o2) -> {
+                                   _o2) -> {
                 final Date date1 = (Date) _o1.get("date");
                 final Date date2 = (Date) _o2.get("date");
                 final int ret;
@@ -1003,19 +992,19 @@ public abstract class Transaction_Base
 
         @Override
         protected void addColumnDefinition(final Parameter _parameter,
-                                          final JasperReportBuilder _builder)
+                                           final JasperReportBuilder _builder)
             throws EFapsException
         {
             final TextColumnBuilder<Date> dateColumn = DynamicReports.col.column(DBProperties
                             .getProperty("org.efaps.esjp.accounting.transaction.TransactionInvalid.Date"), "date",
                             DynamicReports.type.dateType());
-            final TextColumnBuilder<String> transaction  = DynamicReports.col.column(DBProperties
+            final TextColumnBuilder<String> transaction = DynamicReports.col.column(DBProperties
                             .getProperty("org.efaps.esjp.accounting.transaction.TransactionInvalid.Transaction"),
                             "transaction", DynamicReports.type.stringType());
-            final TextColumnBuilder<String> accountName  = DynamicReports.col.column(DBProperties
+            final TextColumnBuilder<String> accountName = DynamicReports.col.column(DBProperties
                             .getProperty("org.efaps.esjp.accounting.transaction.TransactionInvalid.AccountName"),
                             "accountName", DynamicReports.type.stringType());
-            final TextColumnBuilder<String> accountDescription  = DynamicReports.col.column(DBProperties
+            final TextColumnBuilder<String> accountDescription = DynamicReports.col.column(DBProperties
                             .getProperty("org.efaps.esjp.accounting.transaction.TransactionInvalid.AccountDescription"),
                             "accountDescription", DynamicReports.type.stringType());
             accountDescription.setWidth(350);
